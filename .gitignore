@@ -1,0 +1,6 @@
+﻿node_modules/
+server/node_modules/
+server/sovabia.db
+server/sovabia.db-shm
+server/sovabia.db-wal
+.DS_Store
