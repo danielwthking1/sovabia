@@ -12,10 +12,12 @@ const JWT_SECRET = process.env.JWT_SECRET || 'sovabia-dev-secret-change-me';
 app.use(cors());
 app.use(express.json());
 
-// Serve the three portals as static files
-app.use(express.static(path.join(__dirname, '..', 'public')));
-
 // ---------- HELPERS ----------
+function oneYearFromNow() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
 function sign(payload) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 }
@@ -36,7 +38,7 @@ function auth(role) {
 }
 
 // ============================================================
-// LANDLORD AUTH
+// STAFF AUTH
 // ============================================================
 app.post('/api/auth/landlord', (req, res) => {
   const { pin } = req.body;
@@ -48,7 +50,7 @@ app.post('/api/auth/landlord', (req, res) => {
 });
 
 // ============================================================
-// RESIDENT AUTH (Room Number + Unique Password)
+// RESIDENT AUTH
 // ============================================================
 app.post('/api/auth/resident/login', (req, res) => {
   const { roomCode, password } = req.body;
@@ -62,7 +64,6 @@ app.post('/api/auth/resident/login', (req, res) => {
     return res.status(401).json({ error: 'Incorrect password' });
   }
 
-  // If room has a resident already, sign them in
   if (room.resident_id) {
     const resident = db.prepare(`SELECT * FROM residents WHERE id=?`).get(room.resident_id);
     if (!resident) return res.status(500).json({ error: 'Resident missing' });
@@ -70,7 +71,6 @@ app.post('/api/auth/resident/login', (req, res) => {
     return res.json({ token, resident });
   }
 
-  // Room is free → caller must complete registration separately
   return res.json({ needsRegistration: true, part, room: num, price: room.price });
 });
 
@@ -93,8 +93,8 @@ app.post('/api/auth/resident/register', (req, res) => {
   const id = 'res_' + Date.now();
   db.prepare(`
     INSERT INTO residents (id, name, phone, part, room, rent_due, next_due_date, lease_start, lease_end, lease_set_by, status)
-    VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', 'Pending Landlord', 'Pending Landlord', 'Caretaker / Landlord', 'active')
-  `).run(id, name, phone, part, num, room.price);
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending Landlord', 'Pending Landlord', 'Caretaker / Landlord', 'active')
+  `).run(id, name, phone, part, num, room.price, oneYearFromNow());
 
   db.prepare(`
     UPDATE rooms SET resident_id=?, resident_name=?, resident_phone=? WHERE part=? AND number=?
@@ -106,7 +106,7 @@ app.post('/api/auth/resident/register', (req, res) => {
 });
 
 // ============================================================
-// PUBLIC: ROOMS LIST (used by all portals)
+// PUBLIC ROOMS LIST
 // ============================================================
 app.get('/api/rooms', (req, res) => {
   const part = String(req.query.part || '').toUpperCase();
@@ -127,18 +127,16 @@ app.get('/api/rooms', (req, res) => {
   res.json(grouped);
 });
 
-// Expose room password to landlord/caretaker (used in room modal)
 app.get('/api/rooms/:part/:number/password', auth(), (req, res) => {
   const { part, number } = req.params;
   const room = db.prepare(`SELECT * FROM rooms WHERE part=? AND number=?`).get(part.toUpperCase(), Number(number));
   if (!room) return res.status(404).json({ error: 'Not found' });
-  // We can't recover plaintext from bcrypt hash — so return the deterministic known PIN
   const base = part.toUpperCase() === 'A' ? 100000 : part.toUpperCase() === 'B' ? 200000 : 300000;
   res.json({ password: String(base + Number(number)) });
 });
 
 // ============================================================
-// RESIDENT ENDPOINTS (auth required)
+// RESIDENT ENDPOINTS
 // ============================================================
 app.get('/api/resident/me', auth('resident'), (req, res) => {
   const resident = db.prepare(`SELECT * FROM residents WHERE id=?`).get(req.user.residentId);
@@ -175,7 +173,7 @@ app.post('/api/resident/moveout', auth('resident'), (req, res) => {
 });
 
 // ============================================================
-// STAFF ENDPOINTS (landlord or caretaker)
+// STAFF ENDPOINTS
 // ============================================================
 app.get('/api/residents', auth(), (req, res) => {
   const rows = db.prepare(`SELECT * FROM residents ORDER BY created_at DESC`).all();
@@ -199,15 +197,14 @@ app.post('/api/rooms/:part/:number/status', auth(), (req, res) => {
     const id = 'res_' + Date.now();
     db.prepare(`
       INSERT INTO residents (id, name, phone, part, room, rent_due, next_due_date, lease_start, lease_end, lease_set_by, status)
-      VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', 'Pending Landlord', 'Pending Landlord', 'Caretaker / Landlord', 'active')
-    `).run(id, name, phone, p, n, room.price);
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending Landlord', 'Pending Landlord', 'Caretaker / Landlord', 'active')
+    `).run(id, name, phone, p, n, room.price, oneYearFromNow());
     db.prepare(`UPDATE rooms SET resident_id=?, resident_name=?, resident_phone=? WHERE part=? AND number=?`).run(id, name, phone, p, n);
     return res.json({ ok: true, residentId: id });
   }
   res.status(400).json({ error: 'Invalid status' });
 });
 
-// Approvals
 app.get('/api/approvals', auth(), (req, res) => {
   const bookings = db.prepare(`SELECT * FROM bookings WHERE status='Pending'`).all();
   const moveouts = db.prepare(`
@@ -224,7 +221,7 @@ app.get('/api/approvals', auth(), (req, res) => {
 });
 
 app.post('/api/approvals/booking/:id', auth(), (req, res) => {
-  const { action } = req.body; // 'Approved' | 'Declined'
+  const { action } = req.body;
   db.prepare(`UPDATE bookings SET status=? WHERE id=?`).run(action, req.params.id);
   res.json({ ok: true });
 });
@@ -236,7 +233,6 @@ app.post('/api/approvals/moveout/:id', auth(), (req, res) => {
   db.prepare(`UPDATE moveout_requests SET status=? WHERE id=?`).run(action, req.params.id);
 
   if (action === 'Approved' && reqRow.type === 'Renewal') {
-    // extend lease_end +12 months
     const resident = db.prepare(`SELECT * FROM residents WHERE id=?`).get(reqRow.resident_id);
     const curEnd = resident.lease_end && /^\d{4}-\d{2}-\d{2}$/.test(resident.lease_end)
       ? new Date(resident.lease_end)
@@ -254,12 +250,11 @@ app.post('/api/approvals/moveout/:id', auth(), (req, res) => {
 });
 
 app.post('/api/approvals/maintenance/:id', auth(), (req, res) => {
-  const { status } = req.body; // 'In Progress' | 'Resolved'
+  const { status } = req.body;
   db.prepare(`UPDATE maintenance SET status=? WHERE id=?`).run(status, req.params.id);
   res.json({ ok: true });
 });
 
-// Lease edit
 app.post('/api/residents/:id/lease', auth(), (req, res) => {
   const { leaseStart, leaseEnd, rentDue } = req.body;
   const r = db.prepare(`SELECT * FROM residents WHERE id=?`).get(req.params.id);
@@ -271,13 +266,11 @@ app.post('/api/residents/:id/lease', auth(), (req, res) => {
   res.json({ ok: true });
 });
 
-// Tenant status
 app.post('/api/residents/:id/status', auth(), (req, res) => {
   db.prepare(`UPDATE residents SET status=? WHERE id=?`).run(req.body.status, req.params.id);
   res.json({ ok: true });
 });
 
-// Notices
 app.post('/api/notices', auth(), (req, res) => {
   const { target, title, body, postedBy } = req.body;
   const date = new Date().toISOString().slice(0,10);
@@ -295,7 +288,6 @@ app.post('/api/notices', auth(), (req, res) => {
   res.json({ ok: true });
 });
 
-// Documents
 app.post('/api/documents', auth(), (req, res) => {
   const { residentId, title, file, uploadedBy } = req.body;
   db.prepare(`INSERT INTO documents (resident_id, title, file, uploaded_by, date) VALUES (?, ?, ?, ?, ?)`)
@@ -303,9 +295,6 @@ app.post('/api/documents', auth(), (req, res) => {
   res.json({ ok: true });
 });
 
-// ============================================================
-// BOOKINGS (created by residents, approved by staff)
-// ============================================================
 app.post('/api/bookings', (req, res) => {
   const { part, room, price, name, phone, email, moveIn, note } = req.body;
   const id = 'bk_' + Date.now();
@@ -316,17 +305,19 @@ app.post('/api/bookings', (req, res) => {
   res.json({ ok: true, id });
 });
 
-// ============================================================
-// HEALTH
-// ============================================================
 app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 
-// ============================================================
-// START
-// ============================================================
+// ---------- CLEAN URL ROUTES ----------
+app.get('/',          (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'tenant.html')));
+app.get('/landlord',  (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'landlord.html')));
+app.get('/caretaker', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'caretaker.html')));
+
+// Static files (must be after the clean routes)
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
 app.listen(PORT, () => {
   console.log(`🚀 Sovabia backend running at http://localhost:${PORT}`);
-  console.log(`   Portals: http://localhost:${PORT}/landlord.html`);
-  console.log(`            http://localhost:${PORT}/caretaker.html`);
-  console.log(`            http://localhost:${PORT}/tenant.html`);
+  console.log(`   Tenant:    http://localhost:${PORT}/`);
+  console.log(`   Landlord:  http://localhost:${PORT}/landlord`);
+  console.log(`   Caretaker: http://localhost:${PORT}/caretaker`);
 });

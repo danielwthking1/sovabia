@@ -7,82 +7,147 @@
   <script src="/api.js"></script>
   <style>
     :root {
-      --bg-body: #eef2f7; --bg-shell: #f8fafc; --bg-card: #ffffff;
-      --bg-soft: #f8fafc; --bg-input: #ffffff;
-      --border: #e2e8f0; --border-strong: #cbd5e1;
-      --text: #1e293b; --text-muted: #64748b; --text-faint: #94a3b8;
-      --brand: #2563eb; --accent: #2563eb; --accent-soft: #dbeafe; --accent-dark: #1e40af;
-      --green: #15803d; --green-soft: #dcfce7;
-      --red: #dc2626; --red-soft: #fee2e2;
+      --bg-body: #eef2ff;
+      --bg-shell: rgba(255,255,255,.72);
+      --bg-card: rgba(255,255,255,.92);
+      --bg-soft: rgba(238,242,255,.6);
+      --bg-input: #ffffff;
+      --border: rgba(79,70,229,.14);
+      --border-strong: rgba(79,70,229,.28);
+      --text: #1e1b4b;
+      --text-muted: #6366f1;
+      --text-faint: #a5b4fc;
+      --brand: #4f46e5;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --accent-dark: #5b21b6;
+      --green: #16a34a; --green-soft: #dcfce7;
+      --red: #e11d48; --red-soft: #ffe4e6;
       --amber: #b45309; --amber-soft: #fef3c7;
-      --shadow-shell: 0 0 40px rgba(0,0,0,.06);
-      --shadow-card: 0 4px 14px rgba(0,0,0,.04);
-      --shadow-modal: 0 20px 40px rgba(0,0,0,.2);
-      --shadow-menu: 0 12px 28px rgba(15,23,42,.18);
-      --shadow-toast: 0 12px 30px rgba(0,0,0,.25);
+      --shadow-shell: 0 20px 60px rgba(79,70,229,.15);
+      --shadow-card: 0 6px 22px rgba(79,70,229,.10);
+      --shadow-modal: 0 30px 60px rgba(30,27,75,.35);
+      --shadow-menu: 0 12px 30px rgba(79,70,229,.22);
+      --shadow-toast: 0 14px 36px rgba(30,27,75,.3);
+      --glass: blur(18px) saturate(160%);
     }
     [data-theme="dark"] {
-      --bg-body: #0b1120; --bg-shell: #0f172a; --bg-card: #1e293b;
-      --bg-soft: #172033; --bg-input: #172033;
-      --border: #2b384e; --border-strong: #3b4b63;
-      --text: #f1f5f9; --text-muted: #94a3b8; --text-faint: #64748b;
-      --brand: #60a5fa; --accent: #60a5fa; --accent-soft: #1e3a5f; --accent-dark: #93c5fd;
-      --green: #4ade80; --green-soft: #123524;
-      --red: #f87171; --red-soft: #3b1219;
-      --amber: #fbbf24; --amber-soft: #3b2a10;
-      --shadow-shell: 0 0 40px rgba(0,0,0,.5);
-      --shadow-card: 0 4px 16px rgba(0,0,0,.35);
-      --shadow-modal: 0 20px 40px rgba(0,0,0,.6);
-      --shadow-menu: 0 12px 28px rgba(0,0,0,.55);
-      --shadow-toast: 0 12px 30px rgba(0,0,0,.7);
+      --bg-body: #070b1c;
+      --bg-shell: rgba(15,20,45,.72);
+      --bg-card: rgba(24,30,64,.92);
+      --bg-soft: rgba(30,38,80,.6);
+      --bg-input: #141a3a;
+      --border: rgba(129,140,248,.18);
+      --border-strong: rgba(129,140,248,.32);
+      --text: #eef2ff;
+      --text-muted: #a5b4fc;
+      --text-faint: #6366f1;
+      --brand: #818cf8;
+      --accent: #a78bfa;
+      --accent-soft: rgba(139,92,246,.2);
+      --accent-dark: #c4b5fd;
+      --green: #4ade80; --green-soft: rgba(74,222,128,.15);
+      --red: #fb7185; --red-soft: rgba(244,63,94,.15);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,.15);
+      --shadow-shell: 0 20px 60px rgba(0,0,0,.7);
+      --shadow-card: 0 6px 24px rgba(0,0,0,.5);
+      --shadow-modal: 0 30px 60px rgba(0,0,0,.8);
+      --shadow-menu: 0 12px 30px rgba(0,0,0,.7);
+      --shadow-toast: 0 14px 36px rgba(0,0,0,.8);
+      --glass: blur(18px) saturate(160%);
     }
+
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html { -webkit-text-size-adjust: 100%; }
-    body { background: var(--bg-body); color: var(--text); min-height: 100vh; display: flex; justify-content: center; overflow-x: hidden; transition: background .2s, color .2s; }
-    .app-shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg-shell); display: flex; flex-direction: column; box-shadow: var(--shadow-shell); transition: background .2s; position: relative; }
+    body {
+      background: var(--bg-body);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background .2s, color .2s;
+      position: relative;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: .6;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    body::before {
+      width: 520px; height: 520px; top: -120px; left: -120px;
+      background: radial-gradient(circle, #818cf8, transparent 70%);
+    }
+    body::after {
+      width: 560px; height: 560px; bottom: -160px; right: -120px;
+      background: radial-gradient(circle, #c084fc, transparent 70%);
+      animation-delay: -8s;
+    }
+    @keyframes floatBlob {
+      0%   { transform: translate(0,0) scale(1); }
+      50%  { transform: translate(40px,60px) scale(1.1); }
+      100% { transform: translate(-30px,20px) scale(.95); }
+    }
+    [data-theme="dark"] body::before { background: radial-gradient(circle, #4f46e5, transparent 70%); }
+    [data-theme="dark"] body::after  { background: radial-gradient(circle, #7c3aed, transparent 70%); }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg-shell);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-shell);
+      transition: background .2s;
+      position: relative;
+      z-index: 1;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
     @media (min-width: 640px)  { .app-shell { max-width: 640px; } }
     @media (min-width: 900px)  { .app-shell { max-width: 900px; } }
     @media (min-width: 1200px) { .app-shell { max-width: 1100px; } }
 
-    /* ---- INLINE SVG GLOBAL STYLING ---- */
     svg.ico { width: 1em; height: 1em; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-    svg.ico-solid { width: 1em; height: 1em; vertical-align: middle; fill: currentColor; stroke: none; flex-shrink: 0; }
 
-    /* ---- TOP BAR ---- */
-    .top-bar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: .75rem 1rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; transition: background .2s, border-color .2s; }
+    .top-bar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: .75rem 1rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; backdrop-filter: var(--glass); }
     .logo { font-size: 1.35rem; font-weight: 700; color: var(--brand); display: flex; align-items: center; gap: .4rem; line-height: 1; }
     .logo svg { color: var(--accent); }
     .top-actions { display: flex; align-items: center; gap: .45rem; }
-    .icon-btn { background: var(--bg-soft); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; padding: 0; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: .86rem; line-height: 1; transition: .15s; flex-shrink: 0; }
+    .icon-btn { background: var(--bg-soft); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; padding: 0; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: .86rem; transition: .15s; flex-shrink: 0; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .role-tag { background: var(--accent); color: #fff; padding: .38rem .85rem; height: 34px; border-radius: 40px; font-size: .74rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; line-height: 1; }
+    .role-tag { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; padding: .38rem .85rem; height: 34px; border-radius: 40px; font-size: .74rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; line-height: 1; box-shadow: 0 4px 14px rgba(99,102,241,.4); }
 
     .content { padding: 1.25rem 1rem 2rem; flex: 1; }
     h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: .2rem; display: flex; align-items: center; gap: .45rem; }
     .subtitle { color: var(--text-muted); font-size: .88rem; margin-bottom: 1.25rem; }
 
-    /* ---- LOGIN GATE ---- */
     #loginGate { display: flex; align-items: center; justify-content: center; flex: 1; padding: 2rem 1rem; }
-    .login-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 1.8rem 1.5rem; width: 100%; max-width: 380px; box-shadow: var(--shadow-card); text-align: center; }
-    .login-box .lock-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 1rem; }
+    .login-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 1.8rem 1.5rem; width: 100%; max-width: 380px; box-shadow: var(--shadow-card); text-align: center; backdrop-filter: var(--glass); }
+    .login-box .lock-icon { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 1rem; box-shadow: 0 8px 22px rgba(124,58,237,.25); }
     .login-box h2 { font-size: 1.25rem; margin-bottom: .3rem; }
     .login-box p { color: var(--text-muted); font-size: .82rem; margin-bottom: 1.2rem; }
     .pin-input { width: 100%; text-align: center; font-size: 1.6rem; letter-spacing: .6rem; font-weight: 700; padding: .8rem; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--bg-input); color: var(--text); outline: none; margin-bottom: .8rem; }
-    .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
+    .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,.18); }
     .pin-error { color: var(--red); font-size: .78rem; min-height: 1.1em; margin-bottom: .6rem; }
-    .pin-hint { font-size: .72rem; color: var(--text-faint); margin-top: .9rem; }
 
-    /* ---- PARTS ---- */
     .parts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .5rem 0 1.5rem; }
     @media (max-width: 380px) { .parts-grid { grid-template-columns: 1fr; } }
-    .part-card { background: var(--bg-card); border-radius: 16px; padding: 1.1rem .5rem; text-align: center; cursor: pointer; border: 2px solid var(--border); transition: .15s; box-shadow: var(--shadow-card); }
-    .part-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .part-card { background: var(--bg-card); border-radius: 16px; padding: 1.1rem .5rem; text-align: center; cursor: pointer; border: 2px solid var(--border); transition: .25s; box-shadow: var(--shadow-card); backdrop-filter: var(--glass); }
+    .part-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(124,58,237,.3); }
     .part-card:active { transform: scale(.97); }
     .part-card svg { font-size: 1.8rem; color: var(--accent); margin-bottom: .5rem; display: inline-block; }
     .part-card h2 { font-size: 1.05rem; font-weight: 700; }
     .part-card p { color: var(--text-muted); font-size: .72rem; margin-top: .2rem; }
 
-    /* ---- STATS ---- */
     .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: 1rem; }
     @media (max-width: 420px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
     .stat-box { background: var(--bg-soft); border-radius: 10px; padding: .55rem .4rem; text-align: center; border: 1px solid var(--border); }
@@ -91,18 +156,17 @@
     .stat-box.green .val { color: var(--green); }
     .stat-box.blue .val { color: var(--accent); }
 
-    /* ---- TOOLBAR + CUSTOM DROPDOWN ---- */
     .toolbar { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .search-box { flex: 1 1 180px; position: relative; display: flex; align-items: center; }
     .search-box input { width: 100%; height: 40px; padding: 0 .8rem 0 2.2rem; border: 1px solid var(--border-strong); border-radius: 10px; font-size: .82rem; background: var(--bg-input); outline: none; color: var(--text); }
-    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,58,237,.18); }
     .search-box svg { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: .8rem; pointer-events: none; }
 
     .custom-dropdown { position: relative; width: 100%; }
     .custom-dropdown.open { z-index: 90; }
     .dropdown-btn { width: 100%; height: 40px; padding: 0 .75rem; border: 1px solid var(--border-strong); border-radius: 10px; font-size: .82rem; font-weight: 500; background: var(--bg-input); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: .5rem; transition: .15s; white-space: nowrap; }
     .dropdown-btn:hover { border-color: var(--text-faint); }
-    .custom-dropdown.open .dropdown-btn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .custom-dropdown.open .dropdown-btn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,58,237,.18); }
     .dropdown-btn svg.arrow { color: var(--text-muted); font-size: .7rem; transition: transform .15s; flex-shrink: 0; }
     .custom-dropdown.open .dropdown-btn svg.arrow { transform: rotate(180deg); }
     .dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; left: 0; min-width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-menu); padding: .35rem; z-index: 95; display: none; animation: fadeIn .12s ease-out; max-height: 260px; overflow-y: auto; }
@@ -116,8 +180,7 @@
     .toolbar .dropdown { position: relative; flex: 0 0 auto; min-width: 135px; }
     @media (max-width: 520px) { .search-box { flex: 1 1 100%; } .toolbar .dropdown { flex: 1 1 calc(50% - .3rem); min-width: 0; } }
 
-    /* ---- ROOMS ---- */
-    .rooms-panel { background: var(--bg-card); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-card); border: 1px solid var(--border); }
+    .rooms-panel { background: var(--bg-card); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-card); border: 1px solid var(--border); backdrop-filter: var(--glass); }
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: .5rem; flex-wrap: wrap; }
     .panel-head h3 { font-size: 1.15rem; display: flex; align-items: center; gap: .4rem; margin: 0; line-height: 1.2; }
     .back-link { color: var(--accent); font-weight: 500; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem 0; line-height: 1.2; }
@@ -134,30 +197,27 @@
     .tenant-info { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.25; }
     .tenant-name { font-weight: 600; color: var(--text); font-size: .78rem; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tenant-phone { color: var(--text-muted); font-size: .7rem; font-weight: 500; display: inline-flex; align-items: center; gap: .2rem; }
-    .tenant-phone svg { color: var(--accent); font-size: .6rem; }
 
-    /* ---- DASHBOARD ---- */
     .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; gap: .6rem; }
     .dashboard-header h1 { font-size: 1.3rem; display: flex; align-items: center; gap: .4rem; margin: 0; }
     .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .9rem; }
     @media (max-width: 480px) { .dashboard-grid { grid-template-columns: 1fr; } }
-    .dash-card { background: var(--bg-card); border-radius: 16px; padding: 1.1rem; border: 1px solid var(--border); box-shadow: var(--shadow-card); transition: .15s; cursor: pointer; }
-    .dash-card:hover { border-color: var(--accent); }
-    .dash-card:active { transform: scale(.98); }
-    .dash-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .dash-card { background: var(--bg-card); border-radius: 16px; padding: 1.1rem; border: 1px solid var(--border); box-shadow: var(--shadow-card); transition: .25s; cursor: pointer; backdrop-filter: var(--glass); position: relative; overflow: hidden; }
+    .dash-card::before { content: ""; position: absolute; inset: 0; border-radius: 16px; padding: 1px; background: linear-gradient(135deg, rgba(129,140,248,.5), rgba(192,132,252,.3)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0; transition: opacity .25s; }
+    .dash-card:hover::before { opacity: 1; }
+    .dash-card:hover { transform: translateY(-2px); }
+    .dash-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,58,237,.25); }
     .dash-card svg { font-size: 1.5rem; color: var(--accent); margin-bottom: .5rem; }
     .dash-card h4 { font-size: .92rem; margin-bottom: .2rem; font-weight: 600; }
     .dash-card p { color: var(--text-muted); font-size: .78rem; line-height: 1.35; }
 
-    /* ---- DETAIL PANEL ---- */
-    .detail-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 1rem; margin-top: 1rem; box-shadow: var(--shadow-card); }
+    .detail-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 1rem; margin-top: 1rem; box-shadow: var(--shadow-card); backdrop-filter: var(--glass); }
     .detail-section h3 { font-size: 1rem; margin-bottom: .6rem; display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
     .detail-section h3 span.access-chip { font-size: .64rem; font-weight: 700; text-transform: uppercase; background: var(--accent-soft); color: var(--accent-dark); padding: .18rem .55rem; border-radius: 30px; }
     .detail-row { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid var(--border); font-size: .82rem; }
     .detail-row:last-child { border-bottom: none; }
     .detail-row .k { color: var(--text-muted); }
     .detail-row .v { font-weight: 600; text-align: right; }
-
     .mini-list { display: flex; flex-direction: column; gap: .45rem; margin-top: .5rem; }
     .mini-item { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: .55rem .7rem; font-size: .78rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .badge { font-size: .66rem; font-weight: 700; padding: .16rem .55rem; border-radius: 30px; white-space: nowrap; }
@@ -165,37 +225,27 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-red   { background: var(--red-soft); color: var(--red); }
     .badge-blue  { background: var(--accent-soft); color: var(--accent-dark); }
-
     .info-note { font-size: .74rem; color: var(--text-muted); background: var(--bg-soft); border-left: 3px solid var(--accent); padding: .5rem .7rem; border-radius: 8px; margin: .5rem 0; }
-
-    /* ---- FORMS & BUTTONS ---- */
     .form-group { margin-bottom: .85rem; }
     .form-group label { display: block; font-size: .76rem; font-weight: 600; color: var(--text-muted); margin-bottom: .3rem; }
     .form-group input, .form-group textarea { width: 100%; padding: .6rem .75rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-input); color: var(--text); font-size: .84rem; outline: none; transition: .15s; }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,58,237,.18); }
     .btn-full { width: 100%; padding: .7rem 1rem; border: none; border-radius: 10px; font-size: .86rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; transition: .15s; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { filter: brightness(.92); }
+    .btn-primary { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #fff; box-shadow: 0 6px 18px rgba(99,102,241,.4); }
+    .btn-primary:hover { filter: brightness(1.05); box-shadow: 0 8px 24px rgba(139,92,246,.55); }
     .btn-outline { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border-strong); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
     .btn-danger { background: var(--red); color: #fff; }
-    .btn-danger:hover { filter: brightness(.92); }
     .btn-success { background: var(--green); color: #fff; }
-    .btn-success:hover { filter: brightness(.92); }
     .btn-sm { padding: .35rem .65rem; font-size: .72rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: .25rem; }
-
-    /* ---- AMENITY PILLS ---- */
     .amenity-pills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
     .amenity-pill { display: inline-flex; align-items: center; gap: .25rem; padding: .22rem .55rem; border-radius: 30px; font-size: .66rem; font-weight: 600; cursor: pointer; user-select: none; border: 1px solid transparent; transition: .15s; }
-    .amenity-pill.ok  { background: var(--green-soft); color: var(--green); border-color: rgba(21,128,61,.25); }
-    .amenity-pill.bad { background: var(--red-soft); color: var(--red); border-color: rgba(220,38,38,.25); }
+    .amenity-pill.ok  { background: var(--green-soft); color: var(--green); border-color: rgba(22,163,74,.25); }
+    .amenity-pill.bad { background: var(--red-soft); color: var(--red); border-color: rgba(225,29,72,.25); }
     .amenity-pill:hover { transform: scale(1.05); }
-    .amenity-pill svg { font-size: .6rem; }
-
-    /* ---- MODAL ---- */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,20,45,.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
     .modal-overlay.hidden { display: none !important; }
-    .modal { background: var(--bg-card); color: var(--text); border-radius: 20px; padding: 1.3rem; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-modal); animation: pop .18s ease-out; }
+    .modal { background: var(--bg-card); color: var(--text); border-radius: 20px; padding: 1.3rem; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-modal); animation: pop .18s ease-out; border: 1px solid var(--border); }
     @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
     .modal-head h3 { font-size: 1.15rem; font-weight: 700; }
@@ -211,8 +261,6 @@
     .status-rented    { background: var(--accent-soft); color: var(--accent-dark); }
     .modal-actions { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
     .modal-actions .btn { flex: 1; min-width: 100px; padding: .6rem .8rem; border: none; border-radius: 10px; font-size: .82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; text-decoration: none; }
-
-    /* ---- TOAST ---- */
     .toast-container { position: fixed; bottom: 1.2rem; right: 1.2rem; display: flex; flex-direction: column; gap: .5rem; z-index: 300; pointer-events: none; }
     .toast { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: .75rem 1rem; font-size: .82rem; font-weight: 500; box-shadow: var(--shadow-toast); display: flex; align-items: center; gap: .6rem; min-width: 240px; max-width: 340px; animation: slideIn .25s ease-out; pointer-events: auto; }
     .toast.success { border-left-color: var(--green); }
@@ -224,12 +272,9 @@
     .toast.out { animation: slideOut .25s ease-in forwards; }
     @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     @keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
-
-    /* ---- BACK TO TOP ---- */
-    .back-to-top { position: fixed; bottom: 1.2rem; right: 1.2rem; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; border: none; cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,235,.35); display: flex; align-items: center; justify-content: center; font-size: .95rem; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .2s, transform .2s; z-index: 80; }
+    .back-to-top { position: fixed; bottom: 1.2rem; right: 1.2rem; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(124,58,237,.45); display: flex; align-items: center; justify-content: center; font-size: .95rem; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .2s, transform .2s; z-index: 80; }
     .back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .hidden { display: none !important; }
-
     .quick-icons { display: inline-flex; gap: .3rem; }
     .quick-icon { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .68rem; text-decoration: none; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); transition: .15s; }
     .quick-icon.call:hover { background: var(--green); color: #fff; border-color: var(--green); }
@@ -238,7 +283,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- LOGIN GATE -->
     <div id="loginGate">
       <div class="login-box">
         <div class="lock-icon">
@@ -248,24 +292,19 @@
         <p>Enter your 4-digit landlord PIN to continue</p>
         <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
         <div class="pin-error" id="pinError"></div>
-        <button class="btn-full btn-primary" id="pinSubmit">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>
-          Unlock Portal
-        </button>
-        <div class="pin-hint">Default PIN is <strong>1234</strong>.</div>
+        <button class="btn-full btn-primary" id="pinSubmit">Unlock Portal</button>
       </div>
     </div>
 
-    <!-- MAIN APP -->
     <div id="appRoot" class="hidden" style="display:flex; flex-direction:column; flex:1;">
       <header class="top-bar">
         <div class="logo">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg>
           Sovabia
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
-            <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </button>
           <span class="role-tag">
             <svg class="ico" viewBox="0 0 24 24"><path d="M2 18h20l-3-12-5 5-2-8-2 8-5-5z"/></svg>
@@ -275,7 +314,6 @@
       </header>
 
       <main class="content">
-        <!-- LANDING -->
         <section id="landing">
           <h1>Landlord Portal</h1>
           <p class="subtitle">Select a part to manage rooms, turnover, and residents</p>
@@ -339,14 +377,12 @@
 
           <div style="margin-top: 1.4rem; display: flex; justify-content: center;">
             <button class="btn-full btn-primary" id="openDashboardBtn" style="max-width: 280px;">
-              <!-- Perfect inline SVG pie chart -->
               <svg class="ico" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
               Open Landlord Dashboard
             </button>
           </div>
         </section>
 
-        <!-- DASHBOARD -->
         <section id="dashboard" class="hidden">
           <div class="dashboard-header">
             <h1>
@@ -365,7 +401,6 @@
     </div>
   </div>
 
-  <!-- ROOM MODAL -->
   <div class="modal-overlay hidden" id="roomModal">
     <div class="modal">
       <div class="modal-head">
@@ -379,7 +414,6 @@
     </div>
   </div>
 
-  <!-- LEASE EDIT MODAL -->
   <div class="modal-overlay hidden" id="leaseModal">
     <div class="modal">
       <div class="modal-head">
@@ -410,19 +444,14 @@
     </div>
   </div>
 
-  <!-- BACK TO TOP -->
   <button class="back-to-top" id="backToTop" title="Back to top">
     <svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
-  <!-- TOAST CONTAINER -->
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
     (function () {
-      // ============================================================
-      // 1. STATE
-      // ============================================================
       const THEME_KEY = 'sovabia_theme';
       const parts = ['A', 'B', 'C'];
 
@@ -436,14 +465,11 @@
       let activeModule = null;
       let editingResidentId = null;
 
-      // ============================================================
-      // 2. SVG ICON LIBRARY
-      // ============================================================
       const ICO = {
         check: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
         x: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
         phone: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.2z"/></svg>',
-        wa: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 21l2.2-5.3A8.5 8.5 0 1121 11.5z"/><path d="M8.5 9.5c.5 2.5 3 5 5.5 5.5l1.5-1.5-2-1-1 .5c-1-.5-2-1.5-2.5-2.5l.5-1-1-2-1 1z" fill="currentColor"/></svg>',
+        wa: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 21l2.2-5.3A8.5 8.5 0 1121 11.5z"/></svg>',
         check_circle: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 11-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>',
         alert_circle: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
         info_circle: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
@@ -456,10 +482,7 @@
         paper_plane: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
         upload: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
         save: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
-        lock: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>',
-        // Dashboard card icons
         chart_line: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>',
-        check_circle_big: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 11-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>',
         door_big: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-3 7 3v14"/><circle cx="15" cy="12" r="1"/></svg>',
         address_book: '<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 18c1-2 3-3 4-3s3 1 4 3"/></svg>',
         tools: '<svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 105.1 5.1l-5.1-5.1z"/><path d="M3 21l9-9"/><path d="M14.7 6.3L12 3l3-3 3 3 3 3-3 3z"/></svg>',
@@ -467,16 +490,9 @@
         bullhorn: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l4 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M14 8a4 4 0 010 8"/><path d="M17 5a8 8 0 010 14"/></svg>',
         file_alt: '<svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>',
         sign_out_alt: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
-        chart_pie: '<svg class="ico" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
-        phone_sm: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.2z"/></svg>',
-        user_plus: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
-        eye: '<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-        calendar: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+        phone_sm: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.2z"/></svg>'
       };
 
-      // ============================================================
-      // 3. TOASTS & HELPERS
-      // ============================================================
       const toastContainer = document.getElementById('toastContainer');
       function toast(msg, type = 'info') {
         const icons = { success: ICO.check_circle, error: ICO.alert_circle, info: ICO.info_circle };
@@ -505,9 +521,6 @@
         return daysAgo(ts) > 3;
       }
 
-      // ============================================================
-      // 4. THEME
-      // ============================================================
       const htmlEl = document.documentElement;
       const themeToggle = document.getElementById('themeToggle');
       const themeIcon = document.getElementById('themeIcon');
@@ -525,15 +538,11 @@
         applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
       });
 
-      // ============================================================
-      // 5. DOM REFS
-      // ============================================================
       const loginGate = document.getElementById('loginGate');
       const appRoot = document.getElementById('appRoot');
       const pinInput = document.getElementById('pinInput');
       const pinError = document.getElementById('pinError');
       const pinSubmit = document.getElementById('pinSubmit');
-
       const landing = document.getElementById('landing');
       const dashboard = document.getElementById('dashboard');
       const roomsView = document.getElementById('roomsView');
@@ -561,9 +570,6 @@
       const leaseSaveBtn = document.getElementById('leaseSaveBtn');
       const backToTop = document.getElementById('backToTop');
 
-      // ============================================================
-      // 6. CUSTOM DROPDOWN HELPERS
-      // ============================================================
       function closeAllCustomDropdowns(except) {
         document.querySelectorAll('.custom-dropdown.open').forEach(dd => {
           if (dd !== except) dd.classList.remove('open');
@@ -572,7 +578,6 @@
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.custom-dropdown')) closeAllCustomDropdowns();
       });
-
       function buildCustomDropdown({ id, options, selected }) {
         const current = options.find(o => o.value === selected) || options[0];
         const itemsHtml = options.map(o => `
@@ -617,7 +622,6 @@
         return active ? active.dataset.value : null;
       }
 
-      // Toolbar dropdowns
       const filterDropdown = document.getElementById('filterDropdown');
       const filterBtn = document.getElementById('filterBtn');
       const filterLabel = document.getElementById('filterLabel');
@@ -660,17 +664,11 @@
         });
       });
 
-      // ============================================================
-      // 7. DATA LOADING
-      // ============================================================
       async function loadRooms() {
         try {
           roomsData = await API.get('/rooms');
           if (!roomsData || !roomsData.A) roomsData = { A: [], B: [], C: [] };
-        } catch (err) {
-          console.error('loadRooms:', err);
-          toast('Could not connect to server. Is node server/server.js running?', 'error');
-        }
+        } catch (err) { console.error(err); toast('Could not connect to server.', 'error'); }
       }
       async function loadResidents() {
         try { residentsList = await API.get('/residents'); }
@@ -686,9 +684,6 @@
         await loadApprovals();
       }
 
-      // ============================================================
-      // 8. ROOM RENDERING
-      // ============================================================
       function renderStats(part) {
         const rooms = roomsData[part] || [];
         const available = rooms.filter(r => !r.resident).length;
@@ -704,12 +699,7 @@
       function getFilteredRooms(part) {
         let rooms = (roomsData[part] || []).slice();
         const q = searchInput.value.trim().toLowerCase();
-        if (q) {
-          rooms = rooms.filter(r =>
-            String(r.number).includes(q) ||
-            (r.resident && r.resident.toLowerCase().includes(q))
-          );
-        }
+        if (q) rooms = rooms.filter(r => String(r.number).includes(q) || (r.resident && r.resident.toLowerCase().includes(q)));
         if (currentFilter === 'available') rooms = rooms.filter(r => !r.resident);
         if (currentFilter === 'rented') rooms = rooms.filter(r => r.resident);
         if (currentSort === 'priceAsc') rooms.sort((a,b) => a.price - b.price);
@@ -722,40 +712,33 @@
         const rooms = getFilteredRooms(part);
         const available = rooms.filter(r => !r.resident);
         const rented = rooms.filter(r => r.resident);
-
         const availableHtml = available.map(r => `
           <div class="room-item" data-room="${r.number}" data-part="${part}">
             <span class="room-number">Room ${r.number}</span>
             <span class="room-price">${formatRent(r.price)}</span>
           </div>`).join('');
-
         const rentedHtml = rented.map(r => `
           <div class="room-item" data-room="${r.number}" data-part="${part}">
             <span class="room-number">Room ${r.number}</span>
             <div class="tenant-info">
               <span class="tenant-name">${r.resident}</span>
-              <span class="tenant-phone">${ICO.phone} ${r.phone || ''}</span>
+              <span class="tenant-phone">${r.phone || ''}</span>
             </div>
           </div>`).join('');
-
         roomsSplit.innerHTML = `
           <div class="room-list">
-            <h4><svg class="ico" style="color:var(--green)" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-3 7 3v14"/><circle cx="15" cy="12" r="1"/></svg> Available (${available.length})</h4>
+            <h4>${ICO.door} Available (${available.length})</h4>
             ${availableHtml || '<p style="color:var(--text-faint);">No available rooms</p>'}
           </div>
           <div class="room-list">
-            <h4><svg class="ico" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/></svg> Rented (${rented.length})</h4>
+            <h4>${ICO.user_check} Rented (${rented.length})</h4>
             ${rentedHtml || '<p style="color:var(--text-faint);">No rented rooms</p>'}
           </div>`;
       }
 
-      // ============================================================
-      // 9. ROOM MODAL
-      // ============================================================
       async function openRoomModal(part, roomNum) {
         const room = (roomsData[part] || []).find(r => r.number === roomNum);
         if (!room) return;
-
         modalTitle.textContent = `Room ${room.number} · Part ${part}`;
         modalBody.innerHTML = `
           <span class="modal-status ${room.resident ? 'status-rented' : 'status-available'}">
@@ -779,7 +762,6 @@
             </div>
           </div>
         `;
-
         if (room.resident) {
           const digits = phoneDigits(room.phone);
           modalActions.innerHTML = `
@@ -789,9 +771,7 @@
         } else {
           modalActions.innerHTML = `<button class="btn btn-outline" onclick="alert('Use Move to Rented above to assign a tenant.')">${ICO.info_circle} Info</button>`;
         }
-
         roomModal.classList.remove('hidden');
-
         const moveToRentedBtn = document.getElementById('moveToRentedBtn');
         if (moveToRentedBtn) {
           moveToRentedBtn.addEventListener('click', async () => {
@@ -810,7 +790,6 @@
             } catch (err) { toast(err.message, 'error'); }
           });
         }
-
         const moveToAvailableBtn = document.getElementById('moveToAvailableBtn');
         if (moveToAvailableBtn) {
           moveToAvailableBtn.addEventListener('click', async () => {
@@ -826,12 +805,9 @@
         }
       }
 
-      // ============================================================
-      // 10. DASHBOARD
-      // ============================================================
       const landlordCards = [
         { key: 'finance',     icon: ICO.chart_line,       title: 'Portfolio & Financial Reporting', desc: 'Occupancy %, projected income, collected payments across A/B/C.' },
-        { key: 'approvals',   icon: ICO.check_circle_big, title: 'Approvals & Escalations',        desc: 'Approve/decline bookings, move-out/renewal requests, escalations.' },
+        { key: 'approvals',   icon: ICO.check_circle,     title: 'Approvals & Escalations',        desc: 'Approve/decline bookings, move-out/renewal requests, escalations.' },
         { key: 'turnover',    icon: ICO.door_big,         title: 'Room Management & Turnover',     desc: 'Reset any room Available ↔ Rented, onboard/offboard tenants.' },
         { key: 'directory',   icon: ICO.address_book,     title: 'Tenant Directory (Shared)',      desc: 'View and edit resident profiles, lease dates, and rent.' },
         { key: 'maintenance', icon: ICO.tools,            title: 'Maintenance (Shared)',           desc: 'Track and advance tenant repair requests.' },
@@ -848,7 +824,6 @@
             <h4>${c.title}</h4>
             <p>${c.desc}</p>
           </div>`).join('');
-
         dashCards.querySelectorAll('.dash-card').forEach(card => {
           card.addEventListener('click', () => {
             activeModule = card.dataset.module;
@@ -865,12 +840,8 @@
         return `<h3><span style="display:inline-flex;align-items:center;gap:.35rem;">${icon}${title}</span><span class="access-chip">${chipText}</span></h3>`;
       }
 
-      // ============================================================
-      // 11. MODULE VIEWS
-      // ============================================================
       async function renderModuleDetail(key) {
         let html = '';
-
         if (key === 'finance') {
           const totalRooms = parts.reduce((s, p) => s + (roomsData[p] || []).length, 0);
           const totalRented = parts.reduce((s, p) => s + (roomsData[p] || []).filter(r => r.resident).length, 0);
@@ -878,7 +849,6 @@
           const projected = parts.reduce((s, p) => s + (roomsData[p] || []).reduce((t, r) => t + r.price, 0), 0);
           const collected = residentsList.reduce((s, r) => s + (r.payments || []).reduce((t, p) => t + (p.amount || 0), 0), 0);
           const outstanding = projected - collected;
-
           html = `
             <div class="detail-section">
               ${accessHeader('Portfolio & Financial Reporting', ICO.chart_line, 'LANDLORD')}
@@ -907,19 +877,17 @@
           const pendingBookings = approvalsData.bookings || [];
           const pendingMoveOuts = approvalsData.moveouts || [];
           const pendingMaint = approvalsData.maint || [];
-
           html = `
             <div class="detail-section">
-              ${accessHeader('Approvals & Escalations', ICO.check_circle_big, 'LANDLORD')}
-              <div class="info-note">${ICO.info_circle} Approve or decline requests below. Changes propagate to the resident portal immediately.</div>
-
+              ${accessHeader('Approvals & Escalations', ICO.check_circle, 'LANDLORD')}
+              <div class="info-note">${ICO.info_circle} Approve or decline requests below.</div>
               <div style="margin:.6rem 0 .4rem; font-size:.8rem; font-weight:700;">Pending Bookings (${pendingBookings.length})</div>
               <div class="mini-list">
                 ${pendingBookings.length ? pendingBookings.map(b => {
                   const over = isOverdue(b);
                   return `<div class="mini-item">
                     <span><strong>${b.name}</strong> · Part ${b.part} Room ${b.room} · ${b.move_in}
-                      ${over ? '<span class="badge badge-red" style="margin-left:.3rem;">OVERDUE</span>' : ''}
+                      ${over ? '<span class="badge badge-red">OVERDUE</span>' : ''}
                     </span>
                     <span style="display:flex; gap:.3rem;">
                       <button class="btn-sm btn-success" data-approve-booking="${b.id}">Approve</button>
@@ -928,16 +896,13 @@
                   </div>`;
                 }).join('') : '<p style="font-size:.78rem; color:var(--text-muted);">No pending bookings.</p>'}
               </div>
-
               <div style="margin:.9rem 0 .4rem; font-size:.8rem; font-weight:700;">Pending Move-Out / Renewal (${pendingMoveOuts.length})</div>
               <div class="mini-list">
                 ${pendingMoveOuts.length ? pendingMoveOuts.map(m => {
                   const over = isOverdue(m);
                   return `<div class="mini-item">
-                    <span>
-                      <strong>${m.resident_name}</strong> (Room ${m.part}-${m.room}) · ${m.type} · ${m.date || '—'}
-                      ${over ? '<span class="badge badge-red" style="margin-left:.3rem;">OVERDUE</span>' : ''}
-                      <br><span style="font-size:.68rem; color:var(--text-muted);">${m.note || ''}</span>
+                    <span><strong>${m.resident_name}</strong> (Room ${m.part}-${m.room}) · ${m.type} · ${m.date || '—'}
+                      ${over ? '<span class="badge badge-red">OVERDUE</span>' : ''}
                     </span>
                     <span style="display:flex; gap:.3rem;">
                       <button class="btn-sm btn-success" data-approve-move="${m.id}">Approve</button>
@@ -946,16 +911,13 @@
                   </div>`;
                 }).join('') : '<p style="font-size:.78rem; color:var(--text-muted);">No pending move-out requests.</p>'}
               </div>
-
               <div style="margin:.9rem 0 .4rem; font-size:.8rem; font-weight:700;">Pending Maintenance (${pendingMaint.length})</div>
               <div class="mini-list">
                 ${pendingMaint.length ? pendingMaint.map(t => {
                   const over = isOverdue(t);
                   return `<div class="mini-item">
-                    <span>
-                      <strong>${t.category}</strong> · ${t.resident_name} (${t.part}-${t.room})
-                      ${over ? '<span class="badge badge-red" style="margin-left:.3rem;">OVERDUE</span>' : ''}
-                      <br><span style="font-size:.68rem; color:var(--text-muted);">${t.description}</span>
+                    <span><strong>${t.category}</strong> · ${t.resident_name} (${t.part}-${t.room})
+                      ${over ? '<span class="badge badge-red">OVERDUE</span>' : ''}
                     </span>
                     <span style="display:flex; gap:.3rem; align-items:center;">
                       <span class="badge badge-${t.status === 'In Progress' ? 'amber' : 'red'}">${t.status}</span>
@@ -974,11 +936,7 @@
               <div class="info-note">${ICO.info_circle} Click any room from the Main Portal to onboard/offboard, or use the form below.</div>
               <div class="form-group">
                 <label>Part</label>
-                ${buildCustomDropdown({
-                  id: 'turnoverPartDD',
-                  options: [{value:'A',label:'Part A'},{value:'B',label:'Part B'},{value:'C',label:'Part C'}],
-                  selected: 'A'
-                })}
+                ${buildCustomDropdown({ id: 'turnoverPartDD', options: [{value:'A',label:'Part A'},{value:'B',label:'Part B'},{value:'C',label:'Part C'}], selected: 'A' })}
               </div>
               <div class="form-group">
                 <label>Room Number (1–50)</label>
@@ -986,11 +944,7 @@
               </div>
               <div class="form-group">
                 <label>New Status</label>
-                ${buildCustomDropdown({
-                  id: 'turnoverStatusDD',
-                  options: [{value:'Available',label:'Available'},{value:'Rented',label:'Rented'}],
-                  selected: 'Available'
-                })}
+                ${buildCustomDropdown({ id: 'turnoverStatusDD', options: [{value:'Available',label:'Available'},{value:'Rented',label:'Rented'}], selected: 'Available' })}
               </div>
               <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
                 <button class="btn-full btn-primary" style="max-width:200px;" onclick="applyTurnover()">${ICO.sync} Reset Room Status</button>
@@ -1030,7 +984,7 @@
                       <button class="btn-sm btn-outline" data-toggle-status="${res.id}">${ICO.user_tag} Toggle Status</button>
                     </div>
                   </div>`;
-                }).join('') : '<p style="font-size:.78rem; color:var(--text-muted);">No residents yet. Move a room to Rented to add a tenant.</p>'}
+                }).join('') : '<p style="font-size:.78rem; color:var(--text-muted);">No residents yet.</p>'}
               </div>
             </div>`;
         }
@@ -1042,8 +996,7 @@
               <div class="mini-list">
                 ${allTickets.length ? allTickets.map(t => `
                   <div class="mini-item">
-                    <span>
-                      <strong>${t.category}</strong> — ${t.description}<br>
+                    <span><strong>${t.category}</strong> — ${t.description}<br>
                       <span style="font-size:.7rem; color:var(--text-muted);">${t.resident_name} · Part ${t.part} Room ${t.room}</span>
                     </span>
                     <span style="display:flex; gap:.3rem; align-items:center;">
@@ -1061,11 +1014,7 @@
               ${accessHeader('Inspection & Amenities (Shared)', ICO.clipboard_check, 'LANDLORD · CARETAKER')}
               <div class="form-group">
                 <label>Select Part</label>
-                ${buildCustomDropdown({
-                  id: 'inspectPartDD',
-                  options: [{value:'A',label:'Part A'},{value:'B',label:'Part B'},{value:'C',label:'Part C'}],
-                  selected: 'A'
-                })}
+                ${buildCustomDropdown({ id: 'inspectPartDD', options: [{value:'A',label:'Part A'},{value:'B',label:'Part B'},{value:'C',label:'Part C'}], selected: 'A' })}
               </div>
               <div class="info-note">${ICO.info_circle} Tap any pill to toggle its status.</div>
               <div id="inspectList" class="mini-list"></div>
@@ -1077,16 +1026,7 @@
               ${accessHeader('Targeted Notices (Shared)', ICO.bullhorn, 'LANDLORD · CARETAKER')}
               <div class="form-group">
                 <label>Send To</label>
-                ${buildCustomDropdown({
-                  id: 'noticeTargetDD',
-                  options: [
-                    {value:'all',label:'All Residents'},
-                    {value:'A',label:'Part A only'},
-                    {value:'B',label:'Part B only'},
-                    {value:'C',label:'Part C only'}
-                  ],
-                  selected: 'all'
-                })}
+                ${buildCustomDropdown({ id: 'noticeTargetDD', options: [{value:'all',label:'All Residents'},{value:'A',label:'Part A only'},{value:'B',label:'Part B only'},{value:'C',label:'Part C only'}], selected: 'all' })}
               </div>
               <div class="form-group">
                 <label>Notice Title</label>
@@ -1106,14 +1046,10 @@
           html = `
             <div class="detail-section">
               ${accessHeader('Documents Upload (Shared)', ICO.file_alt, 'LANDLORD · CARETAKER')}
-              <div class="info-note">${ICO.info_circle} Upload documents for a specific resident. Tenants will see them as View Only.</div>
+              <div class="info-note">${ICO.info_circle} Upload documents for a specific resident.</div>
               <div class="form-group">
                 <label>Resident</label>
-                ${buildCustomDropdown({
-                  id: 'docResidentDD',
-                  options: residentOptions,
-                  selected: residentOptions[0].value
-                })}
+                ${buildCustomDropdown({ id: 'docResidentDD', options: residentOptions, selected: residentOptions[0].value })}
               </div>
               <div class="form-group">
                 <label>Document Title</label>
@@ -1140,17 +1076,14 @@
               </div>
             </div>`;
         }
-
         moduleDetailContainer.innerHTML = html;
 
-        // Wire dropdowns
         wireCustomDropdown('turnoverPartDD');
         wireCustomDropdown('turnoverStatusDD');
         wireCustomDropdown('inspectPartDD', (val) => renderInspectionList(val));
         wireCustomDropdown('noticeTargetDD');
         wireCustomDropdown('docResidentDD');
 
-        // Approvals buttons
         moduleDetailContainer.querySelectorAll('[data-approve-booking]').forEach(btn => {
           btn.addEventListener('click', async () => {
             try {
@@ -1171,8 +1104,6 @@
             } catch (err) { toast(err.message, 'error'); }
           });
         });
-
-        // Move-out / renewal
         moduleDetailContainer.querySelectorAll('[data-approve-move]').forEach(btn => {
           btn.addEventListener('click', async () => {
             try {
@@ -1193,8 +1124,6 @@
             } catch (err) { toast(err.message, 'error'); }
           });
         });
-
-        // Maintenance escalation
         moduleDetailContainer.querySelectorAll('[data-maint-progress]').forEach(btn => {
           btn.addEventListener('click', async () => {
             try {
@@ -1215,8 +1144,6 @@
             } catch (err) { toast(err.message, 'error'); }
           });
         });
-
-        // Directory actions
         moduleDetailContainer.querySelectorAll('[data-edit-lease]').forEach(btn => {
           btn.addEventListener('click', () => openLeaseModal(btn.dataset.editLease));
         });
@@ -1234,13 +1161,9 @@
             } catch (err) { toast(err.message, 'error'); }
           });
         });
-
         if (key === 'inspection') renderInspectionList('A');
       }
 
-      // ============================================================
-      // 12. INLINE INSPECTION
-      // ============================================================
       const amenityState = {};
       function amenityFor(part, num) {
         const k = `${part}-${num}`;
@@ -1271,7 +1194,6 @@
               </div>
             </div>`;
         }).join('');
-
         el.querySelectorAll('[data-toggle-amenity]').forEach(pill => {
           pill.addEventListener('click', () => {
             const [p, numStr, key] = pill.dataset.toggleAmenity.split('|');
@@ -1283,9 +1205,6 @@
         });
       }
 
-      // ============================================================
-      // 13. LEASE MODAL
-      // ============================================================
       function openLeaseModal(residentId) {
         const res = residentsList.find(r => r.id === residentId);
         if (!res) return;
@@ -1316,9 +1235,6 @@
         } catch (err) { toast(err.message, 'error'); }
       });
 
-      // ============================================================
-      // 14. GLOBAL ACTIONS
-      // ============================================================
       window.applyTurnover = async function () {
         const part = getCustomDropdownValue('turnoverPartDD');
         const num = parseInt(document.getElementById('turnoverRoom').value, 10);
@@ -1367,9 +1283,6 @@
         } catch (err) { toast(err.message, 'error'); }
       };
 
-      // ============================================================
-      // 15. NAVIGATION
-      // ============================================================
       function showLanding() {
         landing.classList.remove('hidden');
         dashboard.classList.add('hidden');
@@ -1411,22 +1324,15 @@
         openRoomModal(item.dataset.part, Number(item.dataset.room));
       });
       searchInput.addEventListener('input', () => { if (activePart) renderRooms(activePart); });
-
       modalClose.addEventListener('click', () => roomModal.classList.add('hidden'));
       roomModal.addEventListener('click', e => { if (e.target === roomModal) roomModal.classList.add('hidden'); });
 
-      // ============================================================
-      // 16. BACK TO TOP
-      // ============================================================
       window.addEventListener('scroll', () => {
         if (window.scrollY > 250) backToTop.classList.add('show');
         else backToTop.classList.remove('show');
       });
       backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-      // ============================================================
-      // 17. LOGIN GATE
-      // ============================================================
       pinSubmit.addEventListener('click', async () => {
         const pin = pinInput.value.trim();
         try {
@@ -1444,9 +1350,6 @@
       });
       pinInput.addEventListener('keydown', e => { if (e.key === 'Enter') pinSubmit.click(); });
 
-      // ============================================================
-      // 18. INIT
-      // ============================================================
       (async function init() {
         if (API.token) {
           try {
